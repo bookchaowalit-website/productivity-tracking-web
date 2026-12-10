@@ -28,3 +28,10 @@ reason = "glob 13 abort-signal bypass; build-time only via the Sentry bundler pl
 id = "GHSA-g3hv-75wg-m249"
 ignoreUntil = 2027-02-01
 reason = "minimatch pattern amplification DoS; reached only with repo- or tool-authored glob patterns at lint/build time. Fixed only in minimatch 11, outside every consumer's range. Added 2026-11-03."
+
+# Dev-only: ESLint 8 (file-entry-cache -> flat-cache -> rimraf 3 -> glob 7) deletes its own
+# cache files. The Sentry plugin copy of glob was moved to 14.0.9 on 2026-12-10.
+[[IgnoredVulns]]
+id = "GHSA-c6wh-w8c3-cv3g"
+ignoreUntil = 2027-03-10
+reason = "glob 7.2.3 reached only via eslint -> flat-cache -> rimraf 3 at lint time, on ESLint cache files it wrote itself. Fixed only in glob 14.0.6, which rimraf 3 cannot take (callback API). Added 2026-12-10."
