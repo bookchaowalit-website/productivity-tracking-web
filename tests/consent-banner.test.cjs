@@ -60,15 +60,15 @@ test('choices link reopens the banner', () => {
   assert.match(renderToStaticMarkup(element), /Analytics choices/);
 });
 
-test('banner sits in the page flow above the content, so it covers nothing', () => {
+test('banner is a slim bar at the bottom of the screen with two equal choices', () => {
   const html = renderToStaticMarkup(React.createElement(banner.ConsentBanner, { onAccept() {}, onDecline() {} }));
   const cls = html.match(/role="region"[^>]*class="([^"]+)"|class="([^"]+)"[^>]*role="region"/);
   const classes = (cls[1] || cls[2]).split(/\s+/);
-  assert.ok(!classes.includes('fixed') && !classes.includes('absolute') && !classes.includes('sticky'), 'not floating over the page');
+  assert.ok(classes.includes('fixed') && classes.includes('bottom-2'), 'fixed to the bottom, not above the content');
   assert.match(html, /flex-row/, 'two choices side by side on every width');
   assert.equal((html.match(/min-h-11/g) || []).length, 2, 'both choices are 44px targets');
   const providers = fs.readFileSync(path.join(__dirname, '..', 'src/app/providers.tsx'), 'utf8');
-  assert.ok(providers.indexOf('<AnalyticsProvider />') < providers.indexOf('{children}'), 'banner renders before the page content');
+  assert.ok(providers.indexOf('<AnalyticsProvider />') < providers.indexOf('{children}'), 'banner is first in keyboard order');
 });
 
 test('choices link is a 44px target in the page flow after the content', () => {
@@ -79,14 +79,21 @@ test('choices link is a 44px target in the page flow after the content', () => {
   assert.ok(providers.indexOf('{children}') < providers.indexOf('<ConsentChoicesSlot />'), 'link renders after the page content');
 });
 
-test('reopened banner is scrolled into view and focused; a first-visit banner is not', () => {
-  const calls = [];
-  const el = { scrollIntoView: (o) => calls.push(['scroll', o.block]), focus: (o) => calls.push(['focus', o.preventScroll]) };
-  banner.revealBanner(el);
-  assert.deepEqual(calls, [['scroll', 'start'], ['focus', true]]);
-  assert.equal(banner.revealBanner(null), undefined);
-  const reopened = banner.ConsentBanner({ onAccept() {}, onDecline() {}, reveal: true });
-  assert.equal(reopened.props.ref, banner.revealBanner);
-  assert.equal(reopened.props.tabIndex, -1);
-  assert.equal(banner.ConsentBanner({ onAccept() {}, onDecline() {} }).props.ref, undefined);
+test('banner reserves its space at the bottom; a reopened banner takes focus, a first-visit one does not', () => {
+  const make = () => {
+    const calls = [];
+    const body = { style: { paddingBottom: '' } };
+    return { calls, body, el: { offsetHeight: 90, ownerDocument: { body }, focus: (o) => calls.push(['focus', o.preventScroll]) } };
+  };
+  const first = make();
+  const cleanup = banner.placeBanner(first.el, false);
+  assert.equal(first.body.style.paddingBottom, '106px');
+  assert.deepEqual(first.calls, []);
+  cleanup();
+  assert.equal(first.body.style.paddingBottom, '');
+  const again = make();
+  banner.placeBanner(again.el, true);
+  assert.deepEqual(again.calls, [['focus', true]]);
+  assert.equal(banner.placeBanner(null, true), undefined);
+  assert.equal(banner.ConsentBanner({ onAccept() {}, onDecline() {}, reveal: true }).props.tabIndex, -1);
 });

@@ -11,14 +11,19 @@ export function panelState(enabled: boolean, consent: Consent, reopened: boolean
   return consent === 'unknown' || reopened ? 'banner' : 'choices'
 }
 
-// The banner sits in the page flow above the content (Providers renders it
-// first), so it never covers the stats or the list and never hides a focused
-// control. When reopened from "Analytics choices" it is scrolled into view and
-// focused, so the choices are on screen even on a long page.
-export function revealBanner(el: HTMLElement | null) {
+// The banner is a slim bar fixed to the bottom of the screen (2026-12-10 UX
+// review: in the page flow above the content it pushed the list off the first
+// screen on phones). While it shows, the page gets the same space at the
+// bottom so it never hides the last item. When reopened from "Analytics
+// choices" it takes focus so keyboard users land on the choices.
+export function placeBanner(el: HTMLElement | null, reveal: boolean) {
   if (!el) return
-  el.scrollIntoView?.({ block: 'start' })
-  el.focus({ preventScroll: true })
+  const body = el.ownerDocument.body
+  body.style.paddingBottom = `${el.offsetHeight + 16}px`
+  if (reveal) el.focus({ preventScroll: true })
+  return () => {
+    body.style.paddingBottom = ''
+  }
 }
 
 export function ConsentBanner({
@@ -32,18 +37,17 @@ export function ConsentBanner({
 }) {
   return (
     <div
-      ref={reveal ? revealBanner : undefined}
+      ref={(el) => placeBanner(el, reveal)}
       tabIndex={-1}
       role="region"
       aria-label="Analytics consent"
-      className="relative z-50 mx-auto my-3 w-[calc(100%-2rem)] max-w-xl rounded-md border border-border bg-background p-3 text-sm shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="fixed inset-x-2 bottom-2 z-50 mx-auto flex max-w-2xl flex-col gap-2 rounded-md border border-border bg-background p-2.5 text-[13px] shadow-lg sm:flex-row sm:items-center sm:gap-4 sm:p-3 sm:text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <p className="text-foreground">
-        <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Analytics · </span>
-        May TrackIt count which features you use? Only if you allow it, counts go to PostHog (EU servers). Titles,
-        notes, searches, names and emails are never sent.
+      <p className="leading-snug text-foreground sm:flex-1">
+        Count which features you use? Sent to PostHog (EU) only if you allow it. Never your titles, notes,
+        searches, names or emails.
       </p>
-      <div className="mt-3 flex flex-row justify-end gap-2">
+      <div className="flex flex-row justify-end gap-2">
         <Button variant="outline" size="default" className="min-h-11 flex-1 sm:flex-none" onClick={onDecline}>Decline</Button>
         <Button variant="outline" size="default" className="min-h-11 flex-1 sm:flex-none" onClick={onAccept}>Allow analytics</Button>
       </div>
@@ -52,8 +56,8 @@ export function ConsentBanner({
 }
 
 // "Analytics choices" sits in the page flow just above the footer (never
-// floating over content). It asks the provider at the top of the page to reopen
-// the banner through this window event.
+// floating over content). It asks the provider to reopen the banner through
+// this window event.
 export const REOPEN_EVENT = 'trackit:analytics-choices'
 
 export function ConsentChoicesLink({ onOpen }: { onOpen: () => void }) {
