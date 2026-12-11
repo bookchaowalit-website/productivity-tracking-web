@@ -450,7 +450,7 @@ export default function DashboardPage() {
     <div className="tracking-console min-h-screen bg-gradient-to-b from-background to-secondary/20">
       {/* Header */}
       <header className="tracking-console-header border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 sticky top-0 z-50">
-        <div className="container mx-auto px-4 py-4">
+        <div className="container mx-auto px-4 py-3 sm:py-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <div className="tracking-console-logo bg-primary text-primary-foreground p-2 rounded-lg">
@@ -477,24 +477,29 @@ export default function DashboardPage() {
       </header>
 
       {/* Main Content */}
-      <main id="main-content" className="container mx-auto px-4 py-8">
+      <main id="main-content" className="container mx-auto px-4 py-4 sm:py-8">
+        {/* Demo or sync notice: a small pill that opens for the full text. A sync problem opens by itself so it is never hidden. */}
         {dataNotice && (
-          <div className="tracking-console-notice mb-6 flex items-start gap-3 px-4 py-3" role="status">
-            <span className="mt-1 size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">{isDemoMode ? 'Local demo mode' : 'Sync problem'}</p>
-              <p className="mt-1 text-sm text-muted-foreground">{dataNotice}</p>
-            </div>
+          <div role="status" className="mb-4">
+            <details open={!isDemoMode} className="tracking-console-notice group inline-block max-w-full px-3 py-1 text-xs">
+              <summary className="flex cursor-pointer list-none items-center gap-2 font-semibold uppercase tracking-[0.12em] text-primary min-h-11 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+                {isDemoMode ? 'Local demo mode' : 'Sync problem'}
+                <ChevronRight aria-hidden="true" className="w-3 h-3 shrink-0 transition-transform group-open:rotate-90" />
+              </summary>
+              <p className="pb-1 text-sm text-muted-foreground">{dataNotice}</p>
+            </details>
           </div>
         )}
 
-        {/* Search and Filters */}
-        <div className="tracking-console-controls mb-8 space-y-4">
-          <div className="flex flex-col sm:flex-row gap-4">
-            <div className="flex-1 relative">
+        {/* Controls: search and favourites on one row; the category tabs and the status filter share the second row. */}
+        <div className="tracking-console-controls mb-4 space-y-3">
+          <div className="flex gap-2 sm:gap-4">
+            <div className="flex-1 relative min-w-0">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground w-5 h-5" />
               <Input
                 placeholder="Search the constellation..."
+                aria-label="Search the constellation"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-10"
@@ -502,27 +507,27 @@ export default function DashboardPage() {
             </div>
             <Button
               variant={showFavoritesOnly ? 'default' : 'outline'}
+              aria-pressed={showFavoritesOnly}
               onClick={() => {
                 setShowFavoritesOnly(!showFavoritesOnly)
                 analytics.track('collection_filtered', { filter: 'favorites' })
               }}
             >
-              <Heart className={`w-5 h-5 mr-2 ${showFavoritesOnly ? 'fill-current' : ''}`} />
-              Favorites only
+              <Heart className={`w-5 h-5 sm:mr-2 ${showFavoritesOnly ? 'fill-current' : ''}`} />
+              <span className="sr-only sm:not-sr-only">Favorites only</span>
             </Button>
           </div>
-        </div>
 
-        {/* Category Tabs */}
+        {/* Category tabs (type) and status filter share one row; the tabs scroll sideways on phones. */}
         <Tabs
           value={selectedCategory}
           onValueChange={(value) => {
             setSelectedCategory(value as ContentCategory | 'all')
             analytics.track('collection_filtered', { filter: 'category' })
           }}
-          className="mb-8"
+          className="flex items-center gap-2"
         >
-          <div className="tracking-tabs-rail">
+          <div className="tracking-tabs-rail min-w-0 flex-1">
             <TabsList ref={tabsRef} className="flex w-full justify-start">
             <TabsTrigger value="all" aria-controls="tracking-results" className="flex items-center gap-2">
               <MoreHorizontal className="w-4 h-4" />
@@ -573,66 +578,25 @@ export default function DashboardPage() {
             )}
           </div>
 
-          {/* Status Filter */}
-          <div className="tracking-console-status mt-4 flex flex-wrap gap-2">
-            <Button
-              variant={selectedStatus === 'all' ? 'default' : 'outline'}
-              size="sm"
-              onClick={() => {
-                setSelectedStatus('all')
-                analytics.track('collection_filtered', { filter: 'status' })
-              }}
-            >
-              All Status
-            </Button>
+          {/* Status filter: one compact select (keyboard and screen-reader friendly) instead of six wrapping buttons. */}
+          <label htmlFor="tracking-status-filter" className="sr-only">Filter by status</label>
+          <select
+            id="tracking-status-filter"
+            value={selectedStatus}
+            onChange={(e) => {
+              setSelectedStatus(e.target.value as TrackingStatus | 'all')
+              analytics.track('collection_filtered', { filter: 'status' })
+            }}
+            className="tracking-console-status h-11 shrink-0 rounded-md border border-input bg-background px-2 text-xs focus:outline-none focus:ring-2 focus:ring-ring"
+          >
+            <option value="all">All status</option>
             {Object.entries(TrackingStatus).map(([_key, value]) => (
-              <Button
-                key={value}
-                variant={selectedStatus === value ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => {
-                  setSelectedStatus(value)
-                  analytics.track('collection_filtered', { filter: 'status' })
-                }}
-              >
+              <option key={value} value={value}>
                 {STATUS_LABELS[value]}
-              </Button>
+              </option>
             ))}
-          </div>
+          </select>
         </Tabs>
-
-        {/* Stats Overview */}
-        <div className="tracking-console-stats grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-          <Card className="tracking-stat">
-            <CardHeader className="pb-2">
-              <CardDescription>Total Items</CardDescription>
-              <CardTitle className="text-3xl">{trackingItems.length}</CardTitle>
-            </CardHeader>
-          </Card>
-          <Card className="tracking-stat">
-            <CardHeader className="pb-2">
-              <CardDescription>In progress</CardDescription>
-              <CardTitle className="text-3xl">
-                {trackingItems.filter(item => item.userTrackings[0]?.status === TrackingStatus.WATCHING).length}
-              </CardTitle>
-            </CardHeader>
-          </Card>
-          <Card className="tracking-stat">
-            <CardHeader className="pb-2">
-              <CardDescription>Completed</CardDescription>
-              <CardTitle className="text-3xl">
-                {trackingItems.filter(item => item.userTrackings[0]?.status === TrackingStatus.COMPLETED).length}
-              </CardTitle>
-            </CardHeader>
-          </Card>
-          <Card className="tracking-stat">
-            <CardHeader className="pb-2">
-              <CardDescription>Favorites</CardDescription>
-              <CardTitle className="text-3xl">
-                {trackingItems.filter(item => item.userTrackings[0]?.isFavorite).length}
-              </CardTitle>
-            </CardHeader>
-          </Card>
         </div>
 
         {/* Items Grid */}
@@ -790,6 +754,40 @@ export default function DashboardPage() {
           </div>
         )}
         </div>
+
+        {/* Stats Overview: below the list so the items are the first thing on a phone. */}
+        <section aria-label="Collection totals" className="tracking-console-stats mt-10 grid grid-cols-2 md:grid-cols-4 gap-4">
+          <Card className="tracking-stat">
+            <CardHeader className="pb-2">
+              <CardDescription>Total Items</CardDescription>
+              <CardTitle className="text-3xl">{trackingItems.length}</CardTitle>
+            </CardHeader>
+          </Card>
+          <Card className="tracking-stat">
+            <CardHeader className="pb-2">
+              <CardDescription>In progress</CardDescription>
+              <CardTitle className="text-3xl">
+                {trackingItems.filter(item => item.userTrackings[0]?.status === TrackingStatus.WATCHING).length}
+              </CardTitle>
+            </CardHeader>
+          </Card>
+          <Card className="tracking-stat">
+            <CardHeader className="pb-2">
+              <CardDescription>Completed</CardDescription>
+              <CardTitle className="text-3xl">
+                {trackingItems.filter(item => item.userTrackings[0]?.status === TrackingStatus.COMPLETED).length}
+              </CardTitle>
+            </CardHeader>
+          </Card>
+          <Card className="tracking-stat">
+            <CardHeader className="pb-2">
+              <CardDescription>Favorites</CardDescription>
+              <CardTitle className="text-3xl">
+                {trackingItems.filter(item => item.userTrackings[0]?.isFavorite).length}
+              </CardTitle>
+            </CardHeader>
+          </Card>
+        </section>
       </main>
 
       {/* Add Item Modal */}
