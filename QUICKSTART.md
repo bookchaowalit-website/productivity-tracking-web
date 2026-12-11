@@ -4,7 +4,7 @@ Get TrackIt up and running in 5 minutes! 🚀
 
 ## Prerequisites
 
-- Node.js 18+ installed
+- Node.js 22.18+ installed
 - npm or yarn package manager
 - DigitalOcean PostgreSQL database access (already configured)
 

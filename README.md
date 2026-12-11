@@ -55,7 +55,7 @@ A comprehensive web application for tracking your manga, anime, movies, books, g
 
 ## 📋 Prerequisites
 
-- Node.js 18.x or higher
+- Node.js 22.18 or higher (the shared platform SDK needs it)
 - npm or yarn package manager
 - PostgreSQL database (we use DigitalOcean Managed Database)
 - Git for version control

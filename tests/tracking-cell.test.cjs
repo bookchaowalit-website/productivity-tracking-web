@@ -17,6 +17,8 @@ const originalFetch = global.fetch;
 let calls;
 let cell;
 
+// Not a secret: a stand-in token as long as a real one (the SDK refuses tokens under 16 characters).
+const fakeToken = (n) => `fake-token-${n}`.padEnd(24, '.');
 const json = (status, body) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
 beforeEach(() => {
@@ -41,7 +43,7 @@ const verifyAssertion = (form) => {
 test('gets a token once, then calls the user-scoped path with it', async () => {
   global.fetch = async (url, init) => {
     calls.push({ url: String(url), init });
-    if (String(url).endsWith('/v1/token')) return json(200, { access_token: 'tok-1', expires_in: 600 });
+    if (String(url).endsWith('/v1/token')) return json(200, { access_token: fakeToken(1), expires_in: 600 });
     return json(200, { items: [{ id: 'i1' }], next_cursor: null });
   };
   const first = await cell.list('user a/../b', {});
@@ -53,18 +55,19 @@ test('gets a token once, then calls the user-scoped path with it', async () => {
   const form = new URLSearchParams(tokenCalls[0].init.body.toString());
   assert.equal(form.get('grant_type'), 'client_credentials');
   assert.equal(form.get('audience'), 'tracking-api');
+  assert.equal(form.get('client_id'), null, 'the client is named only in the signed assertion, as before');
   const claims = verifyAssertion(form);
   assert.equal(claims.iss, 'tracking-web');
   assert.equal(claims.aud, 'https://identity.test/v1/token');
   const reads = calls.filter((c) => !c.url.endsWith('/v1/token'));
   assert.equal(reads[0].url, 'https://gateway.test/v1/tracking/v1/users/user%20a%2F..%2Fb/tracking');
   assert.equal(reads[1].url, 'https://gateway.test/v1/tracking/v1/users/user-a/tracking?category=BOOK&isFavorite=true');
-  assert.equal(reads[1].init.headers.Authorization, 'Bearer tok-1');
+  assert.equal(reads[1].init.headers.Authorization, `Bearer ${fakeToken(1)}`);
 });
 
 test('follows next_cursor across pages', async () => {
   global.fetch = async (url) => {
-    if (String(url).endsWith('/v1/token')) return json(200, { access_token: 'tok', expires_in: 600 });
+    if (String(url).endsWith('/v1/token')) return json(200, { access_token: fakeToken(0), expires_in: 600 });
     return String(url).includes('cursor=') ? json(200, { items: [{ id: 'b' }], next_cursor: null })
       : json(200, { items: [{ id: 'a' }], next_cursor: 'MTAw' });
   };
@@ -74,7 +77,7 @@ test('follows next_cursor across pages', async () => {
 test('a 401 refreshes the token once', async () => {
   let n = 0;
   global.fetch = async (url) => {
-    if (String(url).endsWith('/v1/token')) { n += 1; return json(200, { access_token: `tok-${n}`, expires_in: 600 }); }
+    if (String(url).endsWith('/v1/token')) { n += 1; return json(200, { access_token: fakeToken(n), expires_in: 600 }); }
     return n === 1 ? json(401, { error: 'unauthenticated' }) : json(201, { id: 't1', meta: { source: 'new_item' } });
   };
   const response = await cell.add('user-a', { title: 'Dune', category: 'BOOK' });
