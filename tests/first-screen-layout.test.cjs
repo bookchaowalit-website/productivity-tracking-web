@@ -46,3 +46,11 @@ test('header and main use tighter padding on phones', () => {
   assert.match(page, /container mx-auto px-4 py-3 sm:py-4/);
   assert.match(page, /<main id="main-content" className="container mx-auto px-4 py-4 sm:py-8">/);
 });
+
+test('header button names what it adds, in normal case', () => {
+  assert.match(page, /<Plus className="w-5 h-5 mr-2" \/>\s*\n\s*Add item\n/);
+  assert.doesNotMatch(page, /Add signal/i, 'no internal word on the add button');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'src/app/globals.css'), 'utf8');
+  const header = css.match(/\.tracking-console-header button \{[^}]*\}/)[0];
+  assert.doesNotMatch(header, /text-transform:\s*uppercase/, 'header buttons keep their normal case');
+});
