@@ -18,6 +18,7 @@
     "prisma:reset": "prisma migrate reset"
   },
   "dependencies": {
+    "@empire/platform-sdk": "github:bookchaowalit-backend/platform-sdk-ts#4ff7dc42a7961fed1555a3b2a3ee6a9da0502f99",
     "@hookform/resolvers": "^3.9.0",
     "@next-auth/prisma-adapter": "^1.0.7",
     "@prisma/adapter-pg": "^5.19.0",

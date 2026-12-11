@@ -1,4 +1,4 @@
-import { createPrivateKey, createSign, randomUUID } from 'node:crypto';
+import { IdentityError, ServiceTokenClient } from '@empire/platform-sdk';
 
 // Client for the tracking cell (SPEC-003): bookchaowalit/productivity-tracking-api behind
 // gateway.bookchaowalit.com. The web is the cell's only caller. It authenticates as identity service
@@ -13,51 +13,39 @@ const DEFAULT_API = 'https://gateway.bookchaowalit.com/v1/tracking';
 const REQUEST_TIMEOUT_MS = 10_000;
 const MAX_PAGES = 20;
 
-let cached: { token: string; expiresAt: number } | null = null;
+const AUDIENCE = { audience: 'tracking-api' } as const;
 
-function b64url(input: Buffer | string) {
-  return Buffer.from(input).toString('base64url');
-}
+// The service token comes from the shared SDK (ServiceTokenClient: signed assertion, token cached
+// until 60 s before expiry). One client per issuer, client id and key, so a changed env gets a new one.
+let client: { id: string; tokens: ServiceTokenClient } | null = null;
 
-function privateKey() {
+function privateKeyPem() {
   const pem = process.env.TRACKING_CLIENT_PRIVATE_KEY_PEM
     || (process.env.TRACKING_CLIENT_PRIVATE_KEY_PEM_B64
       ? Buffer.from(process.env.TRACKING_CLIENT_PRIVATE_KEY_PEM_B64, 'base64').toString('utf8') : '');
   if (!pem) throw new Error('tracking cell client key is not configured');
-  return createPrivateKey(pem);
+  return pem;
 }
 
-function clientAssertion(clientId: string, issuer: string) {
-  const now = Math.floor(Date.now() / 1000);
-  const header = b64url(JSON.stringify({ alg: 'RS256', typ: 'JWT' }));
-  const claims = b64url(JSON.stringify({
-    iss: clientId, sub: clientId, aud: `${issuer}/v1/token`, iat: now, exp: now + 60, jti: randomUUID(),
-  }));
-  const signer = createSign('RSA-SHA256');
-  signer.update(`${header}.${claims}`);
-  return `${header}.${claims}.${b64url(signer.sign(privateKey()))}`;
+function tokens(): ServiceTokenClient {
+  const issuer = process.env.TRACKING_IDENTITY_ISSUER || DEFAULT_ISSUER;
+  const clientId = process.env.TRACKING_CLIENT_ID || 'tracking-web';
+  const pem = privateKeyPem();
+  const id = `${issuer}|${clientId}|${pem}`;
+  if (client?.id !== id) {
+    client = { id, tokens: new ServiceTokenClient({ identityUrl: issuer, clientId, privateKey: pem, sendClientId: false, timeoutMs: REQUEST_TIMEOUT_MS }) };
+  }
+  return client.tokens;
 }
 
 async function accessToken(): Promise<string> {
-  if (cached && cached.expiresAt - 60_000 > Date.now()) return cached.token;
-  const issuer = process.env.TRACKING_IDENTITY_ISSUER || DEFAULT_ISSUER;
-  const clientId = process.env.TRACKING_CLIENT_ID || 'tracking-web';
-  const response = await fetch(`${issuer}/v1/token`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'productivity-tracking-web' },
-    body: new URLSearchParams({
-      grant_type: 'client_credentials',
-      client_assertion_type: 'urn:ietf:params:oauth:client-assertion-type:jwt-bearer',
-      client_assertion: clientAssertion(clientId, issuer),
-      audience: 'tracking-api',
-    }),
-    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-    cache: 'no-store',
-  });
-  if (!response.ok) throw new Error(`identity token request failed with ${response.status}`);
-  const data = await response.json() as { access_token: string; expires_in?: number };
-  cached = { token: data.access_token, expiresAt: Date.now() + (data.expires_in ?? 300) * 1000 };
-  return cached.token;
+  try {
+    return await tokens().token(AUDIENCE);
+  } catch (error) {
+    // Same message as before for the route's log; identity's error body is never kept.
+    if (error instanceof IdentityError) throw new Error(`identity token request failed with ${error.status}`);
+    throw error;
+  }
 }
 
 async function call<T>(method: string, path: string, body?: unknown, retry = true): Promise<CellResponse<T>> {
@@ -74,7 +62,7 @@ async function call<T>(method: string, path: string, body?: unknown, retry = tru
     cache: 'no-store',
   });
   if (response.status === 401 && retry) {
-    cached = null; // the token may have been rotated; fetch a fresh one once
+    tokens().invalidate(AUDIENCE); // the token may have been rotated; fetch a fresh one once
     return call<T>(method, path, body, false);
   }
   const text = await response.text();
