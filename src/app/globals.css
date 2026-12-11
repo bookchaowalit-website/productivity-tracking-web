@@ -24,7 +24,7 @@
 /* UI quality gate: readable text (>=12px) and 44px tap targets on touch widths */
 .tracking-console-header p, .tracking-console-header button, .tracking-console [role="tab"], .tracking-console-controls button, .tracking-stat [data-slot="card-description"], .tracking-card select { font-size: .75rem; }
 @media (max-width: 1023px) { .tracking-console button, .tracking-console [role="tab"], .tracking-console select, .tracking-console input { min-height: 44px; }.tracking-card button.w-10 { min-width: 44px; } }
-.tracking-console [role="tab"], .tracking-console-status button { min-height: 44px; }
+.tracking-console [role="tab"], .tracking-console-status { min-height: 44px; }
 .tracking-tabs-rail { position: relative; }
 .tracking-tabs-fade { position: absolute; top: 1px; bottom: 1px; width: 2.5rem; display: flex; align-items: center; pointer-events: none; color: hsl(var(--primary)); }
 .tracking-tabs-fade--left { left: 1px; background: linear-gradient(to right, rgba(31,35,53,.95), transparent); }

@@ -7,10 +7,10 @@ const css = fs.readFileSync(path.join(__dirname, '..', 'src/app/globals.css'), '
 const page = fs.readFileSync(path.join(__dirname, '..', 'src/app/page.tsx'), 'utf8');
 const cssWithoutMedia = css.replace(/@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}/g, '');
 
-test('tabs and status filters are 44px at every width', () => {
+test('tabs and the status filter are 44px at every width', () => {
   assert.match(
     cssWithoutMedia,
-    /\.tracking-console \[role="tab"\]\s*,\s*\.tracking-console-status button\s*\{[^}]*min-height:\s*44px/,
+    /\.tracking-console \[role="tab"\]\s*,\s*\.tracking-console-status\s*\{[^}]*min-height:\s*44px/,
   );
 });
 
