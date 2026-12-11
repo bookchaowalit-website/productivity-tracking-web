@@ -19,7 +19,7 @@ Before you begin, ensure you have the following installed on your machine:
 
 ### Required Software
 
-- **Node.js** (version 18.x or higher)
+- **Node.js** (version 22.18 or higher)
   - Download from [nodejs.org](https://nodejs.org/)
   - Verify installation: `node --version` (should be >= 22.18.0)
   
