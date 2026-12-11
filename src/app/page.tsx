@@ -469,7 +469,7 @@ export default function DashboardPage() {
               )}
               <Button onClick={() => setShowAddModal(true)} size="lg">
                 <Plus className="w-5 h-5 mr-2" />
-                Add signal
+                Add item
               </Button>
             </div>
           </div>
