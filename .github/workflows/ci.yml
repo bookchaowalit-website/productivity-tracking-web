@@ -30,7 +30,7 @@ jobs:
     # ADR-0007 design floor (12 rules, 5 widths) on a production build. The analytics flags make
     # the PDPA consent banner render as it does in production (placeholder key: nothing is sent
     # before consent, and CI never consents).
-    uses: bookchaowalit/platform-ci-workflows/.github/workflows/design-floor.yml@df695c12bdc6822587877d5fe55d3af31d5f66db # v1.5.11
+    uses: bookchaowalit/platform-ci-workflows/.github/workflows/design-floor.yml@44f839d54c30b968234e0b030a9da414662d3dbe # v1.7.0
     with:
       build-command: NEXT_TELEMETRY_DISABLED=1 npm run build
       build-env: |
