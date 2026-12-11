@@ -19,7 +19,7 @@ Before deploying, make sure you have:
 - ✅ A Vercel account ([sign up free](https://vercel.com/signup))
 - ✅ A DigitalOcean account with a Managed PostgreSQL Database
 - ✅ Git repository containing the TrackIt code (GitHub, GitLab, or Bitbucket)
-- ✅ Node.js 18.x or higher installed locally
+- ✅ Node.js 22.18 or higher installed locally
 - ✅ DigitalOcean database connection string (you already have this)
 
 ## DigitalOcean Database Setup
