@@ -220,11 +220,13 @@ async function respond(request: NextRequest, expected: string | null) {
 
   // Only the internal secret is sent: no client cookies or authorization.
   let upstream: Response;
+  let answer: string;
   try {
     // Long enough for a sleeping service to wake; without a limit a stuck one would hold this request open.
     upstream = await fetch(target, {
       method, headers, body, redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(20_000),
     });
+    answer = await upstream.text(); // the same limit: a body that never ends is a failure too
   } catch (error) {
     console.error('Error reaching internal tracking route:', error);
     return json({ error: 'Bad gateway' }, 502);
@@ -234,7 +236,7 @@ async function respond(request: NextRequest, expected: string | null) {
     return json({ error: 'Bad gateway' }, 502);
   }
 
-  return new NextResponse(await upstream.text(), {
+  return new NextResponse(answer, {
     status: upstream.status,
     headers: { 'Content-Type': 'application/json', ...NO_STORE },
   });

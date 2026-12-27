@@ -173,6 +173,17 @@ test('an upstream redirect or network failure becomes 502', async () => {
   assert.equal((await route.GET(new NextRequest('http://localhost/api/tracking'))).status, 502);
 });
 
+test('an answer that breaks off becomes 502, and every call has a time limit', async () => {
+  signInAs('user-a');
+  let limit;
+  global.fetch = async (_url, init) => {
+    limit = init.signal;
+    return new Response(new ReadableStream({ start(c) { c.error(new DOMException('timed out', 'TimeoutError')); } }), { status: 200 });
+  };
+  assert.equal((await route.GET(new NextRequest('http://localhost/api/tracking'))).status, 502);
+  assert.ok(limit instanceof AbortSignal);
+});
+
 test('public route never trusts the request origin for forwarding', () => {
   const source = fs.readFileSync(routePath, 'utf8');
   assert.doesNotMatch(source, /request\.url/);
