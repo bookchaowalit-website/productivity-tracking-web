@@ -15,7 +15,9 @@
     "prisma:migrate": "prisma migrate dev",
     "prisma:deploy": "prisma migrate deploy",
     "prisma:studio": "prisma studio",
-    "prisma:reset": "prisma migrate reset"
+    "prisma:reset": "prisma migrate reset",
+    "test:e2e": "node e2e/run.mjs",
+    "posttest": "npm run test:e2e"
   },
   "dependencies": {
     "@empire/platform-sdk": "github:bookchaowalit-backend/platform-sdk-ts#4ff7dc42a7961fed1555a3b2a3ee6a9da0502f99",
@@ -62,6 +64,7 @@
     "zod": "^4.6.6"
   },
   "devDependencies": {
+    "@playwright/test": "1.61.0",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^22.5.4",
     "@types/react": "19.3.0",
