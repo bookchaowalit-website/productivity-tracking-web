@@ -53,3 +53,6 @@ logs
 tmp/
 temp/
 .env*
+
+# browser tests
+/test-results/
