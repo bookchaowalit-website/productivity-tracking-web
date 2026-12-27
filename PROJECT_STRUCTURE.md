@@ -74,7 +74,6 @@ book_tracking/
 │   │       ├── button.tsx       # Button component
 │   │       ├── card.tsx         # Card component
 │   │       ├── input.tsx        # Input component
-│   │       ├── select.tsx       # Select dropdown component
 │   │       └── tabs.tsx         # Tabs component
 │   │
 │   └── lib/                     # Utility libraries
@@ -217,7 +216,7 @@ Defines project metadata, dependencies, and scripts:
     "dev": "next dev",              // Start development server
     "build": "next build",          // Build for production
     "start": "next start",          // Start production server
-    "lint": "next lint",            // Run ESLint
+    "lint": "eslint src --ext ...", // Run ESLint
     "postinstall": "prisma generate", // Auto-generate Prisma client
     "prisma:generate": "prisma generate",
     "prisma:push": "prisma db push",
@@ -280,7 +279,7 @@ Next.js framework configuration:
     },
   },
   images: {
-    domains: ['images.unsplash.com'], // Allowed image domains
+    remotePatterns: [{ hostname: 'images.unsplash.com' }], // Allowed image hosts
   },
 }
 ```
