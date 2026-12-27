@@ -53,3 +53,6 @@ logs
 tmp/
 temp/
 .env*
+
+# Python cache
+__pycache__/

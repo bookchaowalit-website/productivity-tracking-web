@@ -152,7 +152,6 @@ Pre-built, customizable UI components from shadcn/ui:
 - **`button.tsx`**: Button with multiple variants (default, destructive, outline, etc.)
 - **`card.tsx`**: Card container with header, content, and footer
 - **`input.tsx`**: Form input with validation styles
-- **`select.tsx`**: Dropdown select component
 - **`tabs.tsx`**: Tab navigation for organizing content
 
 Each component:
