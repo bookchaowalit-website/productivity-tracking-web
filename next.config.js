@@ -6,7 +6,7 @@ const nextConfig = {
     },
   },
   images: {
-    domains: ['images.unsplash.com', 'lh3.googleusercontent.com'],
+    remotePatterns: [{ hostname: 'images.unsplash.com' }, { hostname: 'lh3.googleusercontent.com' }],
   },
 }
 
