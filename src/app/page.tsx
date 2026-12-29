@@ -654,7 +654,7 @@ export default function DashboardPage() {
                         />
                       </Button>
                     </div>
-                    <CardTitle className="line-clamp-2">{item.title}</CardTitle>
+                    <CardTitle as="h2" className="line-clamp-2">{item.title}</CardTitle>
                     {item.author && (
                       <CardDescription>By {item.author}</CardDescription>
                     )}
@@ -760,13 +760,13 @@ export default function DashboardPage() {
           <Card className="tracking-stat">
             <CardHeader className="pb-2">
               <CardDescription>Total Items</CardDescription>
-              <CardTitle className="text-3xl">{trackingItems.length}</CardTitle>
+              <CardTitle as="p" className="text-3xl">{trackingItems.length}</CardTitle>
             </CardHeader>
           </Card>
           <Card className="tracking-stat">
             <CardHeader className="pb-2">
               <CardDescription>In progress</CardDescription>
-              <CardTitle className="text-3xl">
+              <CardTitle as="p" className="text-3xl">
                 {trackingItems.filter(item => item.userTrackings[0]?.status === TrackingStatus.WATCHING).length}
               </CardTitle>
             </CardHeader>
@@ -774,7 +774,7 @@ export default function DashboardPage() {
           <Card className="tracking-stat">
             <CardHeader className="pb-2">
               <CardDescription>Completed</CardDescription>
-              <CardTitle className="text-3xl">
+              <CardTitle as="p" className="text-3xl">
                 {trackingItems.filter(item => item.userTrackings[0]?.status === TrackingStatus.COMPLETED).length}
               </CardTitle>
             </CardHeader>
@@ -782,7 +782,7 @@ export default function DashboardPage() {
           <Card className="tracking-stat">
             <CardHeader className="pb-2">
               <CardDescription>Favorites</CardDescription>
-              <CardTitle className="text-3xl">
+              <CardTitle as="p" className="text-3xl">
                 {trackingItems.filter(item => item.userTrackings[0]?.isFavorite).length}
               </CardTitle>
             </CardHeader>
@@ -795,7 +795,7 @@ export default function DashboardPage() {
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50">
             <Card className="tracking-modal w-full max-w-2xl max-h-[90vh] overflow-y-auto">
             <CardHeader>
-              <CardTitle>Add New Tracking Item</CardTitle>
+              <CardTitle as="h2">Add New Tracking Item</CardTitle>
               <CardDescription>Add a new anime, manga, movie, book, or any content you want to track</CardDescription>
             </CardHeader>
             <CardContent>
