@@ -54,5 +54,8 @@ tmp/
 temp/
 .env*
 
+# Python cache
+__pycache__/
+
 # browser tests
 /test-results/
