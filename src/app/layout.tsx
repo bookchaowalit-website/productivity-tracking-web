@@ -1,5 +1,5 @@
 import type { Metadata } from "next"
-import { Geist_Mono, Inter } from "next/font/google"
+import { inter, geistMono, preloadFonts } from "./fonts"
 import './design-floor/tokens.css'
 import './app-theme.css'
 import "./globals.css"
@@ -7,9 +7,6 @@ import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import { Providers } from "./providers"
 import { SiteFooter, SITE_URL } from '@/components/site-footer'
-
-const inter = Inter({ subsets: ["latin"] })
-const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono", display: "swap" })
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -31,6 +28,7 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode
 }>) {
+  preloadFonts(inter, geistMono)
   return (
     <html lang="en" suppressHydrationWarning className={geistMono.variable}>
       <body className={inter.className}>
