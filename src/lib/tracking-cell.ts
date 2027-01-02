@@ -8,7 +8,7 @@ import { IdentityError, ServiceTokenClient } from '@empire/platform-sdk';
 export type CellResponse<T = unknown> = { status: number; body: T };
 export type TrackingFilters = { category?: string | null; status?: string | null; isFavorite?: boolean; search?: string | null };
 
-const DEFAULT_ISSUER = 'https://identity-api-production-fad1.up.railway.app';
+const DEFAULT_IDENTITY_URL = 'https://identity.bookchaowalit.com';
 const DEFAULT_API = 'https://gateway.bookchaowalit.com/v1/tracking';
 const REQUEST_TIMEOUT_MS = 10_000;
 const MAX_PAGES = 20;
@@ -28,7 +28,7 @@ function privateKeyPem() {
 }
 
 function tokens(): ServiceTokenClient {
-  const issuer = process.env.TRACKING_IDENTITY_ISSUER || DEFAULT_ISSUER;
+  const issuer = process.env.TRACKING_IDENTITY_ISSUER || DEFAULT_IDENTITY_URL;
   const clientId = process.env.TRACKING_CLIENT_ID || 'tracking-web';
   const pem = privateKeyPem();
   const id = `${issuer}|${clientId}|${pem}`;
